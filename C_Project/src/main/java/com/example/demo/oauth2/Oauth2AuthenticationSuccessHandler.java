@@ -1,0 +1,57 @@
+package com.example.demo.oauth2;
+
+import java.io.IOException;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
+import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import com.example.demo.security.CookieHeader;
+import com.example.demo.security.JwtTokenProvider;
+import com.example.demo.user.AppUser;
+
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class Oauth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationSuccessHandler{
+
+	private final JwtTokenProvider jwtTokenProvider;
+	private final CookieHeader cookieHeader;
+	
+	
+	@Override
+	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException{
+		
+		System.out.println("Jwt 로그인 처리중 !!!");
+
+	    CustomOAuth2User oAuth2User = (CustomOAuth2User) authentication.getPrincipal();
+	    AppUser appUser = oAuth2User.getAppUser();
+	    String socialId = appUser.getSocialId(); 
+
+	    Authentication newAuthentication = new UsernamePasswordAuthenticationToken(
+	            socialId, 
+	            null,
+	            authentication.getAuthorities()
+	    );
+		int refreshDays = 7; // 필요하면 rememberMe 값 또는 기본 7일
+		// 로그인 성공(인증 성공) 시 , 처리되는 영역
+		String accessToken = this.jwtTokenProvider.generateAccessToken(newAuthentication);
+		String refreshToken = this.jwtTokenProvider.generateRefreshToken(newAuthentication, refreshDays);
+		this.cookieHeader.SendCookieWithRefreshToken(response, refreshToken, refreshDays);
+		
+	   String targetUrl = UriComponentsBuilder.fromUriString("/oauth2-success")
+                .build().toUriString();
+        getRedirectStrategy().sendRedirect(request, response, targetUrl);
+		
+        // 중간 페이지 없이 바로 최종 목적지로 리다이렉트
+        // String targetUrl = "/home"; // Thymeleaf 페이지를 보여줄 컨트롤러 URL
+        // getRedirectStrategy().sendRedirect(request, response, targetUrl);
+		
+	}
+}

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>홈 페이지</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f5f5f5;
+        }
+        .profile-container {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            max-width: 500px;
+        }
+        .profile-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        .user-info {
+            text-align: left;
+            margin: 20px 0;
+        }
+        .logout-btn {
+            background-color: #FEE500;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-container">
+        <img class="profile-img" th:src="${user.profileImage}" alt="프로필 이미지">
+        <h1 th:text="'안녕하세요, ' + ${user.nickname} + '님!'">안녕하세요!</h1>
+        
+        <div class="user-info">
+            <p><strong>카카오 ID:</strong> <span th:text="${user.kakaoId}">12345678</span></p>
+        </div>
+
+         <button id="logout-btn" class="logout-btn">로그아웃</button>
+
+
+
+    </div>
+	
+	<script type="module">
+		import { TokenManager } from './js/token.js';
+		import { tokenApi } from './js/tokenApi.js';
+		
+		// 로그아웃
+		document.getElementById("logout-btn").addEventListener("click", () => {
+		    // 서버 로그아웃 호출 (쿠키 삭제)
+			fetch("/api/auth/logout", {
+			        method: "POST",
+			        credentials: "include"
+			    })
+			    .then(data => {
+					TokenManager.clearTokens();
+			        window.location.href = "/kakao_login_test?logout=true";
+			    })
+			    .catch(err => {
+			        console.error("로그아웃 요청 에러:", err);
+			    });
+		});
+
+	</script>
+</body>
+</html>
