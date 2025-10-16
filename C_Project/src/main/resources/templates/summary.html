@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>상담 리포트</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>오늘 상담 요약</h2>
+    <canvas id="summaryChart"></canvas>
+    <div id="summaryText"></div>
+    <button onclick="window.location.href='/journal.html'">감정 일기 쓰기</button>
+    <button onclick="window.location.href='/mypage.html'">마이페이지로</button>
+  </div>
+
+  <script>
+    async function loadSummary(){
+      const data=await api.get('/api/session/summary');
+      document.getElementById('summaryText').innerText=data.summary;
+      updateEmotionChart(data.emotion);
+    }
+    loadSummary();
+  </script>
+</body>
+</html>

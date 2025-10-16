@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>마이페이지</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h2>내 상담 기록</h2>
+    <div id="profile"></div>
+    <canvas id="emotionTrend"></canvas>
+    <ul id="sessionList"></ul>
+  </div>
+
+  <script>
+    async function loadMyPage(){
+      const user=await api.get('/api/user/info');
+      document.getElementById('profile').innerText=`${user.name}님 (${user.stage})`;
+
+      const sessions=await api.get('/api/session/list');
+      const list=document.getElementById('sessionList');
+      sessions.forEach(s=>{
+        const li=document.createElement('li');
+        li.textContent=`${s.date} | ${s.type} | ${s.result}`;
+        list.appendChild(li);
+      });
+    }
+    loadMyPage();
+  </script>
+</body>
+</html>
