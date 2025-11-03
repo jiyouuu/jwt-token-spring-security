@@ -20,6 +20,7 @@ public class HomeController {
 		return "kakaoTest";
 	}
 
+	
 	//로그인 성공 후 받은 토큰을 기반으로 /home 페이지가 스스로 사용자 정보를 요청하게 하거나
 	// 서버에서 토큰을 검증하여 사용자 정보를 내려주는 방식
 	 @GetMapping("/home")
